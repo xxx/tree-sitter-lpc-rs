@@ -1,0 +1,595 @@
+==================
+Classes and fields
+==================
+private class point { int x, y; class point next; };
+class point origin = new(class point, x: 4);
+int read(class point p) { p.next = new(class point); return p.x; }
+---
+
+(source_file
+  (class_definition
+    (type_modifier)
+    (identifier)
+    (struct_member
+      (non_void_type)
+      (identifier)
+      (identifier))
+    (struct_member
+      (non_void_type
+        (identifier))
+      (identifier)))
+  (global_var
+    (non_void_type
+      (identifier))
+    (identifier)
+    (class_construction
+      (identifier)
+      (identifier)
+      (class_initializer
+        (identifier)
+        (number_literal))))
+  (function_definition
+    (non_void_type)
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type
+          (identifier))
+        (identifier)))
+    (block
+      (expression_statement
+        (assignment_expression
+          (member_access
+            (identifier)
+            (identifier))
+          (assignment_operator)
+          (class_construction
+            (identifier)
+            (identifier))))
+      (return_statement
+        (member_access
+          (identifier)
+          (identifier))))))
+
+==================
+Function references and partial application
+==================
+function a = &add(1,,3);
+function b = &->lookup();
+function c = &(find_object("x"))->run(,2);
+function d = &obj->get();
+function e = operator([]);
+function f = &operator(-)(,1) @ &operator(+)(1,) @ a;
+---
+
+(source_file
+  (global_var
+    (non_void_type)
+    (identifier)
+    (function_pointer
+      (identifier)
+      (partial_arguments
+        (number_literal)
+        (number_literal))))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (function_pointer
+      (identifier)
+      (partial_arguments)))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (function_pointer
+      (parenthesized_expression
+        (function_call
+          (identifier)
+          (argument_list
+            (string_literal))))
+      (identifier)
+      (partial_arguments
+        (number_literal))))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (function_pointer
+      (identifier)
+      (identifier)
+      (partial_arguments)))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (operator_function))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (composition_expression
+      (function_pointer
+        (operator_function)
+        (partial_arguments
+          (number_literal)))
+      (composition_expression
+        (function_pointer
+          (operator_function)
+          (partial_arguments
+            (number_literal)))
+        (identifier)))))
+
+==================
+Closures and explicit capture
+==================
+function make(int n) {
+    function f = (: [int x, mixed args...] $(n) + x :);
+    return (: $(f)($1) + $2 :);
+}
+function nested = (: (: $($1) + $1 :) :);
+function g = (: [int a, int b] { if (a > b) return a; return b; } :);
+---
+
+(source_file
+  (function_definition
+    (non_void_type)
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier)))
+    (block
+      (local_var_decl
+        (non_void_type)
+        (identifier)
+        (inline_closure
+          (closure_parameters
+            (parameter
+              (non_void_type)
+              (identifier))
+            (parameter
+              (non_void_type)
+              (identifier)))
+          (binary_expression
+            (capture_expression
+              (identifier))
+            (identifier))))
+      (return_statement
+        (inline_closure
+          (binary_expression
+            (function_call
+              (capture_expression
+                (identifier))
+              (argument_list
+                (closure_argument)))
+            (closure_argument))))))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (inline_closure
+      (inline_closure
+        (binary_expression
+          (capture_expression
+            (closure_argument))
+          (closure_argument)))))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (inline_closure
+      (closure_parameters
+        (parameter
+          (non_void_type)
+          (identifier))
+        (parameter
+          (non_void_type)
+          (identifier)))
+      (block
+        (if_statement
+          (binary_expression
+            (identifier)
+            (identifier))
+          (return_statement
+            (identifier)))
+        (return_statement
+          (identifier))))))
+
+==================
+References and spread
+==================
+void inc(int ref x) { x++; }
+mixed *collect(int first, mixed *rest...) {
+    inc(ref first);
+    return ({ first, rest..., 3 });
+}
+void run(...) { collect(1, argv...); }
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier)))
+    (block
+      (expression_statement
+        (update_expression
+          (identifier)))))
+  (function_definition
+    (non_void_type)
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier))
+      (parameter
+        (non_void_type)
+        (identifier)))
+    (block
+      (expression_statement
+        (function_call
+          (identifier)
+          (argument_list
+            (reference_argument
+              (identifier)))))
+      (return_statement
+        (array_literal
+          (identifier)
+          (spread_expression
+            (identifier))
+          (number_literal)))))
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (function_call
+          (identifier)
+          (argument_list
+            (number_literal)
+            (spread_expression
+              (identifier))))))))
+
+==================
+Inheritance and method calls
+==================
+protected inherit "/std/base" parent;
+inherit BASE + "/mix";
+void run() {
+    ::create();
+    parent::init();
+    ob->foo(args...);
+    efun::write(callbacks[i](1));
+    factory()(nil);
+}
+---
+
+(source_file
+  (inheritance
+    (type_modifier)
+    (string_literal)
+    (identifier))
+  (inheritance
+    (identifier)
+    (string_literal))
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (function_call
+          (scoped_function_name
+            (identifier))
+          (argument_list)))
+      (expression_statement
+        (function_call
+          (scoped_function_name
+            (identifier)
+            (identifier))
+          (argument_list)))
+      (expression_statement
+        (call_other
+          (identifier)
+          (identifier)
+          (argument_list
+            (spread_expression
+              (identifier)))))
+      (expression_statement
+        (function_call
+          (scoped_function_name
+            (identifier)
+            (identifier))
+          (argument_list
+            (function_call
+              (subscript_expression
+                (identifier)
+                (identifier))
+              (argument_list
+                (number_literal))))))
+      (expression_statement
+        (function_call
+          (function_call
+            (identifier)
+            (argument_list))
+          (argument_list))))))
+
+==================
+Ranges loops and literals
+==================
+nosave mapping data = ([ "list": ({ 1_000, 0xff_a0, 0b10_11 }) ]);
+int run(int x = 2) {
+    foreach (string key, mixed val : data) {
+        if (val[<1] == nil) continue;
+        val = val[1..<2];
+    }
+    mixed err = catch { write("ok"); };
+    return (int)x;
+}
+---
+
+(source_file
+  (global_var
+    (type_modifier)
+    (non_void_type)
+    (identifier)
+    (mapping_literal
+      (mapping_entry
+        (string_literal)
+        (array_literal
+          (number_literal)
+          (number_literal)
+          (number_literal)))))
+  (function_definition
+    (non_void_type)
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier)
+        (number_literal)))
+    (block
+      (foreach_statement
+        (non_void_type)
+        (identifier)
+        (non_void_type)
+        (identifier)
+        (identifier)
+        (block
+          (if_statement
+            (binary_expression
+              (subscript_expression
+                (identifier)
+                (number_literal)))
+            (continue_statement))
+          (expression_statement
+            (assignment_expression
+              (identifier)
+              (assignment_operator)
+              (range_expression
+                (identifier)
+                (number_literal)
+                (number_literal))))))
+      (local_var_decl
+        (non_void_type)
+        (identifier)
+        (catch_block
+          (block
+            (expression_statement
+              (function_call
+                (identifier)
+                (argument_list
+                  (string_literal)))))))
+      (return_statement
+        (cast_expression
+          (non_void_type)
+          (identifier))))))
+
+==================
+Preprocessor and switch
+==================
+#pragma strict_types
+#include <std.h>
+#define TWICE(x) ((x)+(x))
+#ifdef DEBUG
+void run(int n) { switch(n) { case 1..3: break; default: write(TWICE(n)); } }
+#else
+void run(int n) {}
+#endif DEBUG
+---
+
+(source_file
+  (preproc_pragma
+    (identifier))
+  (preproc_include
+    (system_lib_string))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (preproc_ifdef
+    (identifier)
+    (function_definition
+      (identifier)
+      (parameter_list
+        (parameter
+          (non_void_type)
+          (identifier)))
+      (block
+        (switch_statement
+          (identifier)
+          (switch_case
+            (case_label
+              (number_literal))
+            (case_label
+              (number_literal))
+            (break_statement))
+          (switch_case
+            (expression_statement
+              (function_call
+                (identifier)
+                (argument_list
+                  (function_call
+                    (identifier)
+                    (argument_list
+                      (identifier))))))))))
+    (preproc_else
+      (function_definition
+        (identifier)
+        (parameter_list
+          (parameter
+            (non_void_type)
+            (identifier)))
+        (block)))))
+
+==================
+Prototype parameters and reference arrays
+==================
+void change(int ref *, string, mixed *);
+void change(int ref *xs, string text, mixed *items) { xs[0]++; }
+*values(*items) { return items; }
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type))
+      (parameter
+        (non_void_type))
+      (parameter
+        (non_void_type))))
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier))
+      (parameter
+        (non_void_type)
+        (identifier))
+      (parameter
+        (non_void_type)
+        (identifier)))
+    (block
+      (expression_statement
+        (update_expression
+          (subscript_expression
+            (identifier)
+            (number_literal))))))
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)))
+    (block
+      (return_statement
+        (identifier)))))
+
+==================
+Closures with final statements
+==================
+function f = (: [int x] return x + 1 :);
+function g = (: int y = 3; return y :);
+function h = (: int local = 2 :);
+---
+
+(source_file
+  (global_var
+    (non_void_type)
+    (identifier)
+    (inline_closure
+      (closure_parameters
+        (parameter
+          (non_void_type)
+          (identifier)))
+      (binary_expression
+        (identifier)
+        (number_literal))))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (inline_closure
+      (local_var_decl
+        (non_void_type)
+        (identifier)
+        (number_literal))
+      (identifier)))
+  (global_var
+    (non_void_type)
+    (identifier)
+    (inline_closure
+      (local_var_decl_no_semi
+        (non_void_type)
+        (identifier)
+        (number_literal)))))
+
+==================
+Predefined macros and iteration
+==================
+#define MAX 0xFF
+inherit __DIR__ "base" root;
+void f(mapping data) {
+  foreach (string k, mixed value in data) {
+    if (value != nil) root::display(k, value);
+  }
+  write(__FILE__);
+}
+---
+
+(source_file
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (inheritance
+    (concatenated_string
+      (predefined_macro)
+      (string_literal))
+    (identifier))
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (non_void_type)
+        (identifier)))
+    (block
+      (foreach_statement
+        (non_void_type)
+        (identifier)
+        (non_void_type)
+        (identifier)
+        (identifier)
+        (block
+          (if_statement
+            (binary_expression
+              (identifier))
+            (expression_statement
+              (function_call
+                (scoped_function_name
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)
+                  (identifier)))))))
+      (expression_statement
+        (function_call
+          (identifier)
+          (argument_list
+            (predefined_macro)))))))
+
+==================
+Recovery after an incomplete declaration
+==================
+int x = ;
+int good() { return 42; }
+---
+
+(source_file
+  (global_var
+    (non_void_type)
+    (identifier)
+    (ERROR))
+  (function_definition
+    (non_void_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (return_statement
+        (number_literal)))))

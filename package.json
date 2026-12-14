@@ -1,0 +1,11 @@
+{
+  "name": "tree-sitter-lpc-rs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter generate && tree-sitter test"
+  },
+  "devDependencies": { "tree-sitter-cli": "0.25.10" }
+}

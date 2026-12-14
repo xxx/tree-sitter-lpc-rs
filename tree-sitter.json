@@ -1,0 +1,13 @@
+{
+  "grammars": [{
+    "name": "lpc",
+    "camelcase": "Lpc",
+    "scope": "source.lpc",
+    "file-types": ["lpc"]
+  }],
+  "metadata": {
+    "version": "0.1.0",
+    "description": "LPC grammar for lpc-rs",
+    "license": "MIT"
+  }
+}
